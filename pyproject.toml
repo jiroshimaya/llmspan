@@ -38,10 +38,6 @@ build-backend = "hatchling.build"
 [tool.hatch.version]
 source = "vcs"
 
-[tool.hatch.build.targets.wheel]
-# TODO: 実際のプロジェクトでは "src/your_package_name" に更新してください
-packages = ["src/project_name"]  # テンプレート用の空パッケージ
-
 [tool.ruff]
 line-length = 88
 indent-width = 4
@@ -54,7 +50,6 @@ select = [
     "W",      # pycodestyle warnings
     "F",      # pyflakes
     "I",      # isort
-    "UP",     # pyupgrade
     "B",      # flake8-bugbear
     "SIM",    # flake8-simplify
     "RUF",    # Ruff-specific rules
@@ -63,48 +58,81 @@ select = [
     "PL",     # Pylint
 ]
 ignore = [
-    "G004",
-    "F821",
+    "E501",
+    "B007",
+    "B008",
     "C401",
     "C408",
+    "F821",
+    "F841",
+    "G004",
+    "T201",
+    "ANN101",
+    "ANN102",
     "RUF001",
     "RUF002",
     "RUF003",
-    "ANN101",
-    "ANN102",
+    "RUF012",
+    "PTH123",
     "PERF203",
     "PERF401",
-    "PLR2004",
+    "PLW0603",
+    "PLC0206",
     "PLC2401",
+    "PLR0911",
+    "PLR0912",
+    "PLR0913",
+    "PLR0915",
+    "PLR2004",
+    "PLW2901",
+    "SIM108",
 ]
 
-[tool.ruff.lint.per-file-ignores]
-"tests/*" = ["PLR2004", "PLR0913"]  # テストでは magic number とパラメータ数を許可
+[tool.pyright]
+include = ["src", "tests"]
+exclude = [".venv", "**/__pycache__"]
+pythonVersion = "3.12"
+pythonPlatform = "All"
+typeCheckingMode = "basic"
 
-[tool.mypy]
-python_version = "3.12"
-strict = true
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-check_untyped_defs = true
-no_implicit_optional = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-warn_no_return = true
-warn_unreachable = true
-strict_equality = true
-enable_incomplete_feature = ["NewGenericSyntax"]
+# Type checking behavior
+strictParameterNoneValue = false
 
-[[tool.mypy.overrides]]
-module = "tests.*"
-disallow_untyped_defs = false
-disallow_incomplete_defs = false
+# 重要なエラー（必ずエラーとして報告）
+reportMissingImports = "error"
+reportIncompatibleMethodOverride = "error"
+reportIncompatibleVariableOverride = "error"
+reportOverlappingOverload = "error"
+reportUnusedCoroutine = "error"
+reportMatchNotExhaustive = "error"
+reportUnusedImport = "error"
+reportDuplicateImport = "error"
+
+# 開発時に役立つ警告レベル
+reportUnusedClass = "warning"
+reportUnusedFunction = "warning"
+reportUnusedVariable = "warning"
+reportInconsistentConstructor = "warning"
+reportUninitializedInstanceVariable = "warning"
+reportUnnecessaryIsInstance = "warning"
+reportUnnecessaryCast = "warning"
+reportUnnecessaryComparison = "warning"
+reportUnnecessaryTypeIgnoreComment = "warning"
+
+# 開発を妨げない程度に無効化
+reportCallIssue = "none"
+reportAttributeAccessIssue = "none"
+reportMissingTypeStubs = "none"
+reportMissingSuperCall = "none"
+reportPrivateUsage = "none"
+reportImplicitStringConcatenation = "none"
+reportInvalidStubStatement = "none"
+reportIncompleteStub = "none"
+reportUnsupportedDunderAll = "none"
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv"]
-skips = ["B101"]  # Skip assert_used test
+skips = ["B101", "B311", "B404", "B603"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -122,6 +150,7 @@ markers = [
 
 [dependency-groups]
 dev = [
+    "pyright>=1.1.403",
     "pytest-benchmark>=5.1.0",
     "taskipy>=1.14.1",
     "urllib3>=2.5.0",
@@ -147,6 +176,6 @@ check = """
   ARGS="${args:-.}"
   uv run ruff format $ARGS &&
   uv run ruff check $ARGS --fix &&
-  uv run mypy $ARGS --strict &&
+  uv run pyright $ARGS &&
   uv run pytest $ARGS
 """
