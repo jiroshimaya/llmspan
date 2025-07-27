@@ -1,7 +1,11 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 ---
 title: CLAUDE.md
 created_at: 2025-06-14
-updated_at: 2025-06-20
+updated_at: 2025-07-27
 # このプロパティは、AIエージェントが関連するドキュメントの更新を検知するために必要です。消去しないでください。
 ---
 
@@ -9,23 +13,37 @@ updated_at: 2025-06-20
 
 ## プロジェクト概要
 
-このプロジェクトは、AIエージェントでの開発に最適化されたPythonプロジェクトテンプレートです。
-厳格な型チェック、自動化されたコード品質管理、CIに加えて、GitHub CLIを使用したGitHub操作をサポートします。
-また、AIエージェントとの協働をサポートするためのドキュメントも提供します。
+このプロジェクトは **llmspan** - LLM (Large Language Model) のトレーシングとスパン分析のためのPythonライブラリです。
+LLMアプリケーションの実行トレース、パフォーマンス測定、デバッグ支援を目的としており、AIエージェントでの開発に最適化された環境で構築されています。
 
-**重要**: プロジェクト初期化時のTODO:
-- [ ] この項目（「プロジェクト概要」セクション）をプロジェクトに特化したものに更新
-- [ ] このTODOを削除する
+プロジェクトは厳格な型チェック、自動化されたコード品質管理、包括的なテスト戦略を採用し、
+開発者がLLMアプリケーションの動作を詳細に追跡・分析できる機能を提供します。
 
 ## 技術スタック
 
 - **言語**: Python 3.12+
-- **主要ツール**: uv (パッケージ管理), Ruff (リント・フォーマット), mypy (型チェック), pytest (テスト)
+- **主要ツール**: uv (パッケージ管理), Ruff (リント・フォーマット), pyright (型チェック), pytest (テスト)
 - **パッケージ管理**: uv
 - **リンター/フォーマッター**: ruff
-- **型チェッカー**: mypy (strict mode + PEP 695対応)
+- **型チェッカー**: pyright (strict mode + PEP 695対応)
 - **テストフレームワーク**: pytest
 - **自動化**: pre-commit, GitHub Actions
+- **主要依存関係**: structlog (構造化ログ), pydantic (データバリデーション), rich (リッチな出力)
+
+## llmspan の機能領域
+
+このプロジェクトは以下の機能を提供することを目的としています：
+
+### コア機能
+- **スパントレーシング**: LLM API呼び出しの開始から終了までの時間測定
+- **メタデータ収集**: プロンプト、レスポンス、トークン数、モデル情報の記録
+- **パフォーマンス分析**: レイテンシ、スループット、コスト分析
+- **エラートラッキング**: 失敗したリクエストとエラー詳細の記録
+
+### 分析・可視化
+- **実行レポート**: 詳細な実行統計とパフォーマンスメトリクス
+- **ボトルネック検出**: 処理時間が長い箇所の特定
+- **コスト分析**: トークン使用量とAPI呼び出し費用の追跡
 
 ## プロジェクト全体の構造(デフォルト。必要に応じて更新してください)
 
@@ -60,8 +78,12 @@ project-root/
 │       │   └── test_example.py
 │       └── conftest.py          # pytestフィクスチャの例
 ├── src/                         # 実際の開発用ディレクトリ
-│       └── project_name/    # モデルパッケージの完全な実装例
-│           └── （プロジェクト固有のパッケージを配置）
+│   └── llmspan/                 # メインパッケージ
+│       ├── __init__.py          # パッケージエクスポート
+│       ├── py.typed             # 型情報マーカー
+│       ├── schemas.py           # データモデル定義
+│       ├── core/                # 核となるトレーシング機能
+│       └── utils/               # ユーティリティ関数
 ├── tests/                       # 実際のテスト用ディレクトリ
 │   ├── unit/                    # 単体テスト
 │   ├── integration/             # 統合テスト
@@ -129,18 +151,18 @@ project-root/
 ### モデルコード参照の推奨場面
 
 1. **新しいクラスや関数を実装する際**
-   - @template/src/project_name/core/example.py で適切な型ヒント、docstring、エラーハンドリングを確認
-   - @template/src/project_name/schemas.py で型定義のパターンを確認
+   - @template/src/template_package/core/example.py で適切な型ヒント、docstring、エラーハンドリングを確認
+   - @template/src/template_package/schemas.py で型定義のパターンを確認
 
 2. **ユーティリティ関数を作成する際**
-   - @template/src/project_name/utils/helpers.py で関数の構造、エラー処理、ロギングを確認
+   - @template/src/template_package/utils/helpers.py で関数の構造、エラー処理、ロギングを確認
 
 3. **テストを書く際**
    - @template/tests/unit/ で単体テストの書き方を確認
    - @template/tests/conftest.py でフィクスチャの実装例を確認
 
 4. **ロギングを実装する際**
-   - @template/src/project_name/utils/logging_config.py で設定例を確認
+   - @template/src/template_package/utils/logging_config.py で設定例を確認
    - 各モジュールでのロガー使用例を確認
 
 新しいコードを書く際は、まず`template/`内の類似例を確認し、パターンを踏襲し、プロジェクト固有の要件に合わせて調整してください。
@@ -160,7 +182,7 @@ uv run pytest PATH          # 指定したパスのテストを実行
 # コード品質チェック
 uv run ruff format PATH      # コードフォーマット
 uv run ruff check PATH --fix  # リントチェック（自動修正付き）
-uv run mypy PATH --strict    # 型チェック（strict mode）
+uv run pyright PATH          # 型チェック（strict mode）
 uv run bandit -r src/        # セキュリティチェック（bandit）
 uv run pip-audit             # 依存関係の脆弱性チェック（pip-audit）
 
@@ -187,27 +209,26 @@ uv lock --upgrade                  # 依存関係を更新
 
 ### ディレクトリ構成
 
-パッケージとテストは @template/ 内の構造を踏襲します。コアロジックは必ず `src/project_name` 内に配置してください。
+パッケージとテストは @template/ 内の構造を踏襲します。コアロジックは必ず `src/llmspan` 内に配置してください。
 
 ```
 src/
-├── project_name/
-│   ├── core/
-│   ├── utils/
+├── llmspan/
+│   ├── core/                    # トレーシングのコア機能
+│   ├── utils/                   # ユーティリティ
 │   ├── __init__.py
-│   └── ...
-├── tests/
-│   ├── unit/
-│   ├── property/
-│   ├── integration/
-│   └── conftest.py
-├── docs/
-...
+│   ├── schemas.py               # データモデル
+│   └── py.typed
+tests/
+├── unit/                        # 単体テスト
+├── integration/                 # 統合テスト
+└── conftest.py                  # pytest設定
+docs/                            # ドキュメント
 ```
 
 ### Python コーディングスタイル
 
-- **型ヒント**: Python 3.12+ の型ヒントを必ず使用（mypy strict mode + PEP 695準拠）
+- **型ヒント**: Python 3.12+ の型ヒントを必ず使用（pyright strict mode + PEP 695準拠）
 - **Docstring**: NumPy形式のDocstringを使用
 - **命名規則**:
   - クラス: PascalCase
@@ -313,7 +334,7 @@ class TestExample:
 
 ```python
 # コード実装時は必ずINFOモード、デバッグ時はDEBUGモードで開発
-from project_name import setup_logging
+from llmspan import setup_logging
 setup_logging(level="INFO")
 
 # または環境変数で設定
